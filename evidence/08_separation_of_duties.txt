@@ -1,0 +1,5 @@
+=== Row 08: Separation of Duties ===
+REQUEST : POST /admin/users/4/role (self) -> 403
+REQUEST : POST /admin/users/4/credit (self) -> 403
+REQUEST : POST /admin/users/4/toggle (self) -> 403
+RESULT  : blocked: 403 on self role, credit, and deactivation

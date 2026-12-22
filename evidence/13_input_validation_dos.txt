@@ -1,0 +1,8 @@
+=== Row 13: Input Validation & DoS Bounds ===
+NAIVE   : POST /checkout (quantity=-5) -> 200 {"new_credit":2900,"quantity":-5,"status":"CONFIRMED","total":-1900}
+NAIVE   : POST /register (267-char email) -> 201 {"collided_with_admin":true,"raw_len":267,"stored_email":"admin@secureshop.test"}
+REQUEST : POST /cart/add quantity=-5 -> 400 | quantity=1.5 -> 400
+REQUEST : POST /register (255-char email) -> 400
+REQUEST : POST /admin/products/new image=../../app.py -> 400
+REQUEST : POST /profile 70KB payload -> 413
+RESULT  : rejected: 400 on bad quantity/255-char email/image traversal; 413 on >64KB body

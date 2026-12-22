@@ -1,0 +1,4 @@
+=== Row 16: Host Header Poisoning & Cache Leakage ===
+REQUEST : POST /register (Host: evil.attacker.example) -> 200 | generated_link=http://127.0.0.1:5000/confirm-email/ECdJSX1BI_vHqxWs5vfPlvRez6M4l36fmjE8sh4i2B0
+REQUEST : Authenticated GET /profile -> 200 | Cache-Control='no-store'
+RESULT  : protected: BASE_URL enforced (Host ignored); Cache-Control: no-store on signed-in pages

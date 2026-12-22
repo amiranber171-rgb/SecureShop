@@ -1,0 +1,6 @@
+=== Row 05: Session Hijacking & Fixation ===
+REQUEST : GET /login -> 200 | Set-Cookie=secureshop_session=KZJG_o-bOFe2CMvuDZgdIJE5lyGyIqsJUDojN2TQZH0; Expires=Tue, 22 Dec 2026 16:12:23 GMT; Max-Age=1800; HttpOnly; Path=/; SameSite=Lax
+ROTATE 1: pre-login SID != pending SID -> True
+ROTATE 2: pending SID != authed SID -> True
+REQUEST : GET /profile (replaying logged-out SID) -> 302 Location=/login
+RESULT  : blocked: HttpOnly/SameSite/Max-Age set, SID rotated twice, old SID redirected (302) after logout

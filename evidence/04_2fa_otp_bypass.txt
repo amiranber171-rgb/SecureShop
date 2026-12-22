@@ -1,0 +1,8 @@
+=== Row 04: 2FA OTP Bypass & Brute Force ===
+NAIVE   : POST /2fa (forged cookie pending_user_id=1) -> 200 {"authenticated_as_user_id":"1","bypass":true}
+REQUEST : POST /2fa (forged user_id=1 without server pending session) -> 403
+REQUEST : POST /2fa forged user_id=1 wrong OTP #1 -> 401
+REQUEST : POST /2fa forged user_id=1 wrong OTP #2 -> 401
+REQUEST : POST /2fa forged user_id=1 wrong OTP #3 -> 401
+DB CHECK: bob otp_attempts after re-login = 3 (preserved, not reset)
+RESULT  : blocked: 403 without session, 401 on forged user_id, otp_attempts preserved across re-login

@@ -1,0 +1,10 @@
+=== Row 07: Broken Access Control ===
+REQUEST : Guest GET /admin/users -> 302 Location=/login
+REQUEST : Guest POST /admin/users/1/credit -> 403
+REQUEST : Customer GET /admin/users -> 403
+REQUEST : Customer POST /admin/products/new -> 403
+REQUEST : catalog_admin GET /admin/users -> 403
+REQUEST : catalog_admin GET /cart -> 403
+REQUEST : user_admin GET /admin/products -> 403
+REQUEST : user_admin GET /checkout -> 403
+RESULT  : blocked: 403 for all unauthorized role/cross-admin/cart routes (302 for guest GET)

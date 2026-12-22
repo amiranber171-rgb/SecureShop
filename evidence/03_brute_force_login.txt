@@ -1,0 +1,8 @@
+=== Row 03: Brute-Force Login Lockout ===
+REQUEST : POST /login wrong password #1 -> 401
+REQUEST : POST /login wrong password #2 -> 401
+REQUEST : POST /login wrong password #3 -> 401
+REQUEST : POST /login wrong password #4 -> 401
+REQUEST : POST /login wrong password #5 -> 401
+REQUEST : POST /login correct password while locked -> 401 | msg=True
+RESULT  : locked: 401 after 5 failures even with correct password

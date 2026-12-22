@@ -1,0 +1,4 @@
+=== Row 15: Checkout Double Submit & Insufficient Credit ===
+REQUEST : POST /checkout (1850 EGP with 1000 EGP credit) -> 400
+REQUEST : POST /checkout #1 -> 200 | POST /checkout #2 (same token) -> 400 | bob_orders=1
+RESULT  : blocked: 400 on insufficient credit (no state change) and 400 on duplicate checkout submit

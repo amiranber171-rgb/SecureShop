@@ -1,0 +1,5 @@
+=== Row 11: Cross-Site Scripting (XSS) & CSP ===
+REQUEST : POST /admin/products/new (stored XSS payload) -> 200
+REQUEST : GET / -> 200 | raw_script_present=False | escaped_present=True
+HEADERS : CSP="default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" | X-Content-Type-Options='nosniff'
+RESULT  : escaped: raw <script> absent, HTML-escaped output, strict CSP & nosniff present

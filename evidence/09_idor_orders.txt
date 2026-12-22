@@ -1,0 +1,6 @@
+=== Row 09: IDOR on Orders & Skipping Payment ===
+NAIVE   : GET /orders/1 (unowned IDOR) -> 200 {"id":1,"owner_email":"user@secureshop.test","owner_id":1,"total_egp":634.0}
+NAIVE   : GET /order-confirmation?order_id=999 (unpaid) -> 200 {"message":"Order confirmed without payment!","order_id":"999","status":"CONFIRMED"}
+REQUEST : Bob GET /orders/1 (Alice's order) -> 404
+REQUEST : Bob GET /order-confirmation (unpaid) -> 302 Location=/cart
+RESULT  : blocked: 404 on another user's order, 302 redirect to /cart on unpaid confirmation

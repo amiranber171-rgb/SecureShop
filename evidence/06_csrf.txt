@@ -1,0 +1,4 @@
+=== Row 06: Cross-Site Request Forgery (CSRF) ===
+REQUEST : POST /profile (missing csrf_token) -> 400
+REQUEST : POST /cart/add (forged csrf_token) -> 400
+RESULT  : rejected: 400 Bad Request on missing or forged CSRF token

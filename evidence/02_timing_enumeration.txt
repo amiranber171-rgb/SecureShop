@@ -1,0 +1,6 @@
+=== Row 02: Timing Side-Channel & Enumeration ===
+REQUEST : POST /register (new email) -> 200 | alert='If your email is eligible, check your inbox for a confirmation link.'
+REQUEST : POST /register (existing email) -> 200 | alert='If your email is eligible, check your inbox for a confirmation link.'
+REQUEST : POST /login (unknown email) -> 401 | generic_error=True
+REQUEST : POST /login (known email, wrong pw) -> 401 | generic_error=True
+RESULT  : blocked: identical 401/flash messages on registration and login

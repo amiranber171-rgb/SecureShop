@@ -1,0 +1,5 @@
+=== Row 12: Mass Assignment & Price Tampering ===
+NAIVE   : POST /checkout (price=1) -> 200 {"charged_egp":1.0,"product_id":"1","status":"CONFIRMED"}
+REQUEST : POST /cart/add (price=1, total=1) -> 200 | db_price_1850_shown=True
+REQUEST : POST /register (role=user_admin, credit=999999) -> 200 | db_role=user db_credit=0
+RESULT  : ignored: DB price 1850.00 EGP enforced; injected role/credit ignored (user, 0)

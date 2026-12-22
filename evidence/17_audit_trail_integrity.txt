@@ -1,0 +1,4 @@
+=== Row 17: Audit Trail Integrity ===
+DB AUDIT: total_entries=34
+ACTIONS : account_locked, admin_product_created, login_2fa_failed, login_failed, login_success, logout, order_placed, user_registered
+RESULT  : verified: append-only audit_log captures auth/order/admin actions with zero leaked secrets

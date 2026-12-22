@@ -1,0 +1,5 @@
+=== Row 10: SQL Injection & Wildcard Abuse ===
+REQUEST : GET /?q=' OR 1=1 --&sort=price; DROP TABLE users -> 200 | empty_state=True
+REQUEST : GET /?q=_ (escaped LIKE wildcard) -> 200 | empty_state=True
+REQUEST : GET /?q=%25 (literal percent search) -> 200 | matches_only_75pct_item=True
+RESULT  : blocked: 200 safe empty/literal results, zero SQL errors or wildcard dump

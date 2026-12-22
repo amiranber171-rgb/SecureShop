@@ -1,0 +1,5 @@
+=== Row 14: Coupon Stacking, Alternation & Replay ===
+NAIVE   : POST /apply-coupon A->B->A -> 200 {"applied":["SAVE10","WELCOME50","SAVE10"],"total_discount":250}
+REQUEST : SAVE10 -> 200 | SAVE10 duplicate -> 400 | WELCOME50 -> 200 | SAVE10 alternating -> 400
+REQUEST : POST /coupons/apply SAVE10 after redemption -> 400
+RESULT  : rejected: 400 on duplicate, alternating (A->B->A), and post-order coupon reuse
