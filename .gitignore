@@ -1,0 +1,19 @@
+# Virtual environment and caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Flask instance folder and SQLite databases
+instance/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
