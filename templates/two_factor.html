@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Two-Factor Verification | SecureShop{% endblock %}
+
+{% block content %}
+<div class="ss-auth-shell">
+  <div class="row g-0">
+    <div class="col-lg-5 ss-auth-brand-panel d-flex flex-column justify-content-between">
+      <div>
+        <span class="badge ss-badge ss-badge-warning mb-3">Step 2 of 2</span>
+        <h1 class="h3 fw-bold mb-3 text-white">Verify your identity</h1>
+        <p class="mb-4 ss-on-dark-muted">
+          Your 6-digit single-use verification code expires in 5 minutes. Five incorrect entries lock the account for 15 minutes.
+        </p>
+      </div>
+      <p class="small ss-on-dark-muted mb-0">Session binding is enforced exclusively on the server.</p>
+    </div>
+
+    <div class="col-lg-7 ss-auth-form-panel">
+      <h2 class="h4 fw-bold mb-1">Enter 6-digit code</h2>
+      <p class="text-muted small mb-4">
+        {% if config.get('DEV_MODE') %}
+          Development mode: check the server terminal output for your single-use 6-digit verification code.
+        {% else %}
+          Enter the 6-digit verification code sent to your registered email address.
+        {% endif %}
+      </p>
+
+      <form method="post" action="{{ url_for('auth.verify_2fa') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="mb-3">
+          <label for="field-otp_code" class="form-label fw-semibold">Verification code</label>
+          <input
+            id="field-otp_code"
+            name="otp_code"
+            type="text"
+            inputmode="numeric"
+            maxlength="6"
+            minlength="6"
+            autocomplete="one-time-code"
+            placeholder="000000"
+            class="form-control ss-otp-input{% if errors.get('otp_code') %} is-invalid{% endif %}"
+            required
+          >
+          {% if errors.get('otp_code') %}
+            <div class="invalid-feedback d-block">{{ errors.get('otp_code') }}</div>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 mb-2">Verify and sign in</button>
+      </form>
+
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-secondary w-100">Cancel sign-in</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

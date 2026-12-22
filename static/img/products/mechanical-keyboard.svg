@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280" fill="none">
+  <defs>
+    <linearGradient id="bg-kb" x1="0" y1="0" x2="400" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F1EFEA"/>
+      <stop offset="100%" stop-color="#E5E4DE"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="280" rx="20" fill="url(#bg-kb)"/>
+  <ellipse cx="200" cy="214" rx="134" ry="12" fill="#1B3A4B" fill-opacity="0.1"/>
+  <rect x="64" y="84" width="272" height="118" rx="16" fill="#1B3A4B"/>
+  <rect x="74" y="94" width="252" height="98" rx="10" fill="#234558"/>
+  <rect x="84" y="104" width="24" height="22" rx="5" fill="#A84E1F"/>
+  <rect x="114" y="104" width="24" height="22" rx="5" fill="#F7F6F2"/>
+  <rect x="144" y="104" width="24" height="22" rx="5" fill="#F7F6F2"/>
+  <rect x="174" y="104" width="24" height="22" rx="5" fill="#F7F6F2"/>
+  <rect x="204" y="104" width="24" height="22" rx="5" fill="#F7F6F2"/>
+  <rect x="234" y="104" width="24" height="22" rx="5" fill="#F7F6F2"/>
+  <rect x="264" y="104" width="52" height="22" rx="5" fill="#D9D4CB"/>
+  <rect x="84" y="132" width="34" height="22" rx="5" fill="#D9D4CB"/>
+  <rect x="124" y="132" width="24" height="22" rx="5" fill="#F7F6F2"/>
+  <rect x="154" y="132" width="24" height="22" rx="5" fill="#F7F6F2"/>
+  <rect x="184" y="132" width="24" height="22" rx="5" fill="#F7F6F2"/>
+  <rect x="214" y="132" width="24" height="22" rx="5" fill="#F7F6F2"/>
+  <rect x="244" y="132" width="24" height="22" rx="5" fill="#F7F6F2"/>
+  <rect x="274" y="132" width="42" height="22" rx="5" fill="#A84E1F"/>
+  <rect x="84" y="160" width="42" height="22" rx="5" fill="#D9D4CB"/>
+  <rect x="132" y="160" width="136" height="22" rx="5" fill="#F7F6F2"/>
+  <rect x="274" y="160" width="42" height="22" rx="5" fill="#D9D4CB"/>
+</svg>

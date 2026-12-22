@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" fill="none">
+  <rect width="320" height="200" rx="16" fill="#EEF4F8"/>
+  <rect x="52" y="54" width="160" height="96" rx="12" fill="#1E3A5F"/>
+  <rect x="64" y="68" width="24" height="16" rx="4" fill="#E2E8F0"/>
+  <rect x="94" y="68" width="24" height="16" rx="4" fill="#E2E8F0"/>
+  <rect x="124" y="68" width="24" height="16" rx="4" fill="#E2E8F0"/>
+  <rect x="154" y="68" width="46" height="16" rx="4" fill="#0F766E"/>
+  <rect x="64" y="92" width="32" height="16" rx="4" fill="#E2E8F0"/>
+  <rect x="102" y="92" width="24" height="16" rx="4" fill="#E2E8F0"/>
+  <rect x="132" y="92" width="24" height="16" rx="4" fill="#E2E8F0"/>
+  <rect x="162" y="92" width="38" height="16" rx="4" fill="#E2E8F0"/>
+  <rect x="78" y="116" width="94" height="16" rx="4" fill="#99F6E4"/>
+  <rect x="230" y="68" width="40" height="68" rx="20" fill="#0F766E"/>
+  <line x1="250" y1="80" x2="250" y2="96" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+</svg>

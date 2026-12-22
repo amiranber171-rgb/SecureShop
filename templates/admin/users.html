@@ -1,0 +1,85 @@
+{% extends "admin/_admin_shell.html" %}
+{% from "_macros.html" import price, status_badge %}
+
+{% block title %}Manage Users | SecureShop Admin{% endblock %}
+
+{% block admin_body %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 fw-bold mb-0">Accounts &amp; Store Credit</h1>
+</div>
+
+<div class="ss-card p-3 p-md-4">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th scope="col">User</th>
+          <th scope="col">Status</th>
+          <th scope="col">Credit</th>
+          <th scope="col">Role</th>
+          <th scope="col">Add Credit (EGP)</th>
+          <th scope="col">Access</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for account in users %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ account['full_name'] }}</div>
+              <div class="small text-muted">{{ account['email'] }}</div>
+            </td>
+            <td>
+              {% if account['is_active'] == 1 %}
+                {{ status_badge('ACTIVE') }}
+              {% else %}
+                {{ status_badge('INACTIVE') }}
+              {% endif %}
+            </td>
+            <td class="fw-semibold">{{ price(account['credit']) }}</td>
+            <td>
+              {% if account['id'] == g.user['id'] %}
+                <span class="badge ss-badge ss-badge-neutral">{{ account['role'] }} (self)</span>
+              {% else %}
+                <form method="post" action="{{ url_for('admin.admin_user_role', user_id=account['id']) }}" class="d-flex gap-1 align-items-center">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <label for="role-{{ account['id'] }}" class="visually-hidden">Role for {{ account['email'] }}</label>
+                  <select id="role-{{ account['id'] }}" name="role" class="form-select ss-role-select">
+                    <option value="user"{% if account['role'] == 'user' %} selected{% endif %}>user</option>
+                    <option value="catalog_admin"{% if account['role'] == 'catalog_admin' %} selected{% endif %}>catalog_admin</option>
+                    <option value="user_admin"{% if account['role'] == 'user_admin' %} selected{% endif %}>user_admin</option>
+                  </select>
+                  <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                </form>
+              {% endif %}
+            </td>
+            <td>
+              {% if account['id'] == g.user['id'] %}
+                <span class="small text-muted">Blocked (self)</span>
+              {% else %}
+                <form method="post" action="{{ url_for('admin.admin_user_credit', user_id=account['id']) }}" class="d-flex gap-1 align-items-center">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <label for="credit-{{ account['id'] }}" class="visually-hidden">Add credit for {{ account['email'] }}</label>
+                  <input id="credit-{{ account['id'] }}" type="text" name="amount" class="form-control ss-credit-input" placeholder="100.00" required>
+                  <button type="submit" class="btn btn-sm btn-accent">Add</button>
+                </form>
+              {% endif %}
+            </td>
+            <td>
+              {% if account['id'] == g.user['id'] %}
+                <span class="small text-muted">Protected</span>
+              {% elif account['is_active'] == 1 %}
+                <a href="{{ url_for('admin.admin_user_toggle', user_id=account['id']) }}" class="btn btn-sm btn-outline-danger">Deactivate</a>
+              {% else %}
+                <form method="post" action="{{ url_for('admin.admin_user_toggle', user_id=account['id']) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline-success">Activate</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

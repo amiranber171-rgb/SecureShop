@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SecureShop{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <header class="sticky-top">
+    <nav class="navbar navbar-expand-lg ss-navbar py-2" aria-label="Primary navigation">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 ss-brand" href="{{ url_for('shop.catalogue') }}">
+          <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="SecureShop logo" class="ss-brand-logo">
+          <span>SecureShop</span>
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#mainNavbar"
+          aria-controls="mainNavbar"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-2">
+            {% if not g.user or g.user['role'] == 'user' %}
+              <li class="nav-item">
+                <a class="nav-link ss-nav-link{% if request.endpoint in ('shop.catalogue', 'shop.product_detail') %} active{% endif %}" href="{{ url_for('shop.catalogue') }}">Shop</a>
+              </li>
+              {% if g.user %}
+                <li class="nav-item">
+                  <a class="nav-link ss-nav-link{% if request.endpoint in ('shop.orders_list', 'shop.order_detail') %} active{% endif %}" href="{{ url_for('shop.orders_list') }}">Orders</a>
+                </li>
+              {% endif %}
+            {% elif g.user['role'] == 'catalog_admin' %}
+              <li class="nav-item">
+                <a class="nav-link ss-nav-link{% if request.endpoint in ('admin.admin_products', 'admin.admin_product_new', 'admin.admin_product_edit', 'admin.admin_product_deactivate') %} active{% endif %}" href="{{ url_for('admin.admin_products') }}">Products</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link ss-nav-link{% if request.endpoint in ('admin.admin_coupons', 'admin.admin_coupon_new', 'admin.admin_coupon_edit', 'admin.admin_coupon_deactivate') %} active{% endif %}" href="{{ url_for('admin.admin_coupons') }}">Coupons</a>
+              </li>
+            {% elif g.user['role'] == 'user_admin' %}
+              <li class="nav-item">
+                <a class="nav-link ss-nav-link{% if request.endpoint in ('admin.admin_users', 'admin.admin_user_toggle') %} active{% endif %}" href="{{ url_for('admin.admin_users') }}">Users</a>
+              </li>
+            {% endif %}
+          </ul>
+
+          <div class="d-flex flex-wrap align-items-center gap-2 pt-2 pt-lg-0">
+            {% if not g.user or g.user['role'] == 'user' %}
+              <a class="ss-cart-link" href="{{ url_for('shop.cart_view') }}" aria-label="Shopping cart">
+                <img src="{{ url_for('static', filename='img/cart.svg') }}" alt="" width="20" height="20">
+                <span>Cart</span>
+                {% if cart_count > 0 %}
+                  <span class="ss-cart-badge">{{ cart_count }}</span>
+                {% endif %}
+              </a>
+            {% endif %}
+
+            {% if g.user %}
+              <div class="dropdown">
+                <button
+                  class="btn ss-user-toggle dropdown-toggle"
+                  type="button"
+                  id="userMenuButton"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  {{ g.user['full_name'] }}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end ss-dropdown-menu" aria-labelledby="userMenuButton">
+                  <li class="px-3 py-2 border-bottom mb-1">
+                    <div class="fw-semibold small">{{ g.user['full_name'] }}</div>
+                    <div class="text-muted small">{{ g.user['email'] }}</div>
+                    {% if g.user['role'] == 'user' %}
+                      <div class="small fw-semibold text-success mt-1 ss-num">Credit: {{ format_egp(g.user['credit']) }}</div>
+                    {% else %}
+                      <span class="badge ss-badge ss-badge-neutral mt-1">{{ g.user['role'].replace('_', ' ').title() }}</span>
+                    {% endif %}
+                  </li>
+                  {% if g.user['role'] == 'user' %}
+                    <li><a class="dropdown-item" href="{{ url_for('shop.orders_list') }}">My Orders</a></li>
+                  {% elif g.user['role'] == 'catalog_admin' %}
+                    <li><a class="dropdown-item" href="{{ url_for('admin.admin_products') }}">Manage Products</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('admin.admin_coupons') }}">Manage Coupons</a></li>
+                  {% elif g.user['role'] == 'user_admin' %}
+                    <li><a class="dropdown-item" href="{{ url_for('admin.admin_users') }}">Manage Users</a></li>
+                  {% endif %}
+                  <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}">Profile &amp; Security</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li>
+                    <form method="post" action="{{ url_for('auth.logout') }}" class="px-1">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="dropdown-item text-danger fw-semibold">Sign out</button>
+                    </form>
+                  </li>
+                </ul>
+              </div>
+            {% else %}
+              <a class="btn btn-outline-primary{% if request.endpoint == 'auth.login' %} active{% endif %}" href="{{ url_for('auth.login') }}">Sign in</a>
+              <a class="btn btn-primary{% if request.endpoint == 'auth.register' %} active{% endif %}" href="{{ url_for('auth.register') }}">Register</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container py-4 flex-grow-1">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="mb-3" aria-live="polite">
+          {% for category, message in messages %}
+            {% set alert_class = 'alert-info' %}
+            {% set auto_dismiss = 'true' %}
+            {% if category == 'success' %}
+              {% set alert_class = 'alert-success' %}
+            {% elif category in ('danger', 'error') %}
+              {% set alert_class = 'alert-danger' %}
+              {% set auto_dismiss = 'false' %}
+            {% elif category == 'warning' %}
+              {% set alert_class = 'alert-warning' %}
+              {% set auto_dismiss = 'false' %}
+            {% endif %}
+            <div class="alert {{ alert_class }} alert-dismissible fade show shadow-sm" role="alert" data-autodismiss="{{ auto_dismiss }}">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="ss-footer py-4 mt-auto">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+      <div class="d-flex align-items-center gap-2">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="24" height="24">
+        <span class="fw-semibold text-dark">SecureShop</span>
+        <span>&middot; CET431 Software Security Project</span>
+      </div>
+      <nav class="d-flex flex-wrap gap-3" aria-label="Footer navigation">
+        <a href="{{ url_for('shop.catalogue') }}">Shop</a>
+        {% if not g.user %}
+          <a href="{{ url_for('auth.login') }}">Sign in</a>
+          <a href="{{ url_for('auth.register') }}">Register</a>
+        {% else %}
+          <a href="{{ url_for('auth.profile') }}">Profile</a>
+        {% endif %}
+      </nav>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

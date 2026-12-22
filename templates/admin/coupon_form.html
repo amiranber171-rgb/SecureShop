@@ -1,0 +1,34 @@
+{% extends "admin/_admin_shell.html" %}
+{% from "_macros.html" import form_field %}
+
+{% block title %}{{ heading }} | SecureShop Admin{% endblock %}
+
+{% block admin_body %}
+<div class="ss-card p-4">
+  <h1 class="h4 fw-bold mb-3">{{ heading }}</h1>
+
+  <form method="post" action="{{ action_url }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    {{ form_field('code', 'Coupon code', value=form_data.get('code', ''), error=errors.get('code'), required=True, maxlength=32, placeholder='SPRING15') }}
+
+    <div class="mb-3">
+      <label for="field-type" class="form-label fw-semibold">Discount type</label>
+      <select id="field-type" name="type" class="form-select{% if errors.get('type') %} is-invalid{% endif %}">
+        <option value="percent"{% if form_data.get('type', 'percent') == 'percent' %} selected{% endif %}>Percent (1 to 100)</option>
+        <option value="fixed"{% if form_data.get('type') == 'fixed' %} selected{% endif %}>Fixed amount (EGP)</option>
+      </select>
+      {% if errors.get('type') %}
+        <div class="invalid-feedback d-block">{{ errors.get('type') }}</div>
+      {% endif %}
+    </div>
+
+    {{ form_field('value', 'Value (% or EGP)', value=form_data.get('value', ''), error=errors.get('value'), required=True, placeholder='15 or 50.00', hint='For percent enter integer 1-100; for fixed enter EGP amount.') }}
+
+    <div class="d-flex gap-2 mt-2 flex-wrap">
+      <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+      <a href="{{ url_for('admin.admin_coupons') }}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

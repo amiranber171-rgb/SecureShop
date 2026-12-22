@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280" fill="none">
+  <defs>
+    <linearGradient id="bg-hp" x1="0" y1="0" x2="400" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F1EFEA"/>
+      <stop offset="100%" stop-color="#E1E8ED"/>
+    </linearGradient>
+    <linearGradient id="cup-hp" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#274C61"/>
+      <stop offset="100%" stop-color="#1B3A4B"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="280" rx="20" fill="url(#bg-hp)"/>
+  <circle cx="200" cy="146" r="88" fill="#FFFFFF" fill-opacity="0.62"/>
+  <ellipse cx="200" cy="232" rx="72" ry="10" fill="#1B3A4B" fill-opacity="0.1"/>
+  <path d="M122 152V132C122 88.922 156.922 54 200 54C243.078 54 278 88.922 278 132V152" stroke="#1B3A4B" stroke-width="14" stroke-linecap="round"/>
+  <path d="M138 122C138 92 165.8 68 200 68C234.2 68 262 92 262 122" stroke="#A84E1F" stroke-width="4" stroke-linecap="round" stroke-opacity="0.7"/>
+  <rect x="100" y="138" width="36" height="72" rx="18" fill="url(#cup-hp)"/>
+  <rect x="128" y="146" width="14" height="56" rx="7" fill="#D5CEC3"/>
+  <rect x="264" y="138" width="36" height="72" rx="18" fill="url(#cup-hp)"/>
+  <rect x="258" y="146" width="14" height="56" rx="7" fill="#D5CEC3"/>
+  <circle cx="118" cy="174" r="7" fill="#A84E1F"/>
+  <circle cx="282" cy="174" r="7" fill="#A84E1F"/>
+</svg>

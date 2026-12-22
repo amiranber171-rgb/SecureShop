@@ -1,0 +1,60 @@
+{% extends "admin/_admin_shell.html" %}
+{% from "_macros.html" import form_field %}
+
+{% block title %}{{ heading }} | SecureShop Admin{% endblock %}
+
+{% block admin_body %}
+<div class="ss-card p-4">
+  <h1 class="h4 fw-bold mb-3">{{ heading }}</h1>
+
+  <form method="post" action="{{ action_url }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    {{ form_field('name', 'Product name', value=form_data.get('name', ''), error=errors.get('name'), required=True, maxlength=120) }}
+    {{ form_field('category', 'Category', value=form_data.get('category', ''), error=errors.get('category'), required=True, maxlength=50, hint='Standard categories: Audio, Accessories, Workspace') }}
+
+    <div class="mb-3">
+      <label for="field-image" class="form-label fw-semibold">Product illustration</label>
+      <select id="field-image" name="image" class="form-select{% if errors.get('image') %} is-invalid{% endif %}">
+        <option value="">Default (category illustration)</option>
+        {% for img_file in allowed_images %}
+          <option value="{{ img_file }}"{% if form_data.get('image', '') == img_file %} selected{% endif %}>{{ img_file }}</option>
+        {% endfor %}
+      </select>
+      {% if errors.get('image') %}
+        <div class="invalid-feedback d-block">{{ errors.get('image') }}</div>
+      {% endif %}
+      <div class="form-text">Only allowlisted SVG assets from static/img/products/ may be selected.</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="field-description" class="form-label fw-semibold">Description</label>
+      <textarea
+        id="field-description"
+        name="description"
+        rows="3"
+        maxlength="1000"
+        class="form-control{% if errors.get('description') %} is-invalid{% endif %}"
+        required
+      >{{ form_data.get('description', '') }}</textarea>
+      {% if errors.get('description') %}
+        <div class="invalid-feedback d-block">{{ errors.get('description') }}</div>
+      {% endif %}
+    </div>
+
+    <div class="row g-3">
+      <div class="col-sm-6">
+        {{ form_field('price', 'Price (EGP)', value=form_data.get('price', ''), error=errors.get('price'), required=True, placeholder='250.00', hint='Positive amount with up to 2 decimals.') }}
+      </div>
+      <div class="col-sm-6">
+        {{ form_field('stock', 'Stock quantity', value=form_data.get('stock', ''), type='number', error=errors.get('stock'), required=True, placeholder='10') }}
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-2 flex-wrap">
+      <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+      <a href="{{ url_for('admin.admin_products') }}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

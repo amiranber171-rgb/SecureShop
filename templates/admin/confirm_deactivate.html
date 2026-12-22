@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm Deactivation | SecureShop Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center my-4">
+  <div class="col-md-7 col-lg-6">
+    <div class="ss-card p-4 p-md-5">
+      <span class="badge ss-badge ss-badge-danger mb-2">Confirmation Required</span>
+      <h1 class="h4 fw-bold mb-2">{{ title }}</h1>
+      <p class="text-muted mb-4">{{ description }}</p>
+
+      <div class="d-flex gap-2 flex-wrap">
+        <form method="post" action="{{ post_url }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger">{{ confirm_label }}</button>
+        </form>
+        <a href="{{ cancel_url }}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

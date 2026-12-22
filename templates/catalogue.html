@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_card, empty_state %}
+
+{% block title %}Shop | SecureShop{% endblock %}
+
+{% block content %}
+<section class="ss-hero mb-3">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <p class="text-uppercase small fw-semibold mb-2 ss-on-dark-muted">Curated Workspace &amp; Audio</p>
+      <h1 class="ss-display mb-3">Calm, durable desk gear with built-in checkout integrity.</h1>
+      <p class="ss-hero-subtitle mb-4">
+        Every item is priced in EGP directly from verified inventory and protected by server-side sessions and two-step verification.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="#catalogue-grid" class="btn btn-accent">Browse collection</a>
+        {% if not g.user %}
+          <a href="{{ url_for('auth.register') }}" class="btn ss-hero-secondary">Create account</a>
+        {% elif g.user['role'] == 'user' %}
+          <a href="{{ url_for('shop.cart_view') }}" class="btn ss-hero-secondary">Open cart ({{ cart_count }})</a>
+        {% else %}
+          <a href="{{ url_for('auth.profile') }}" class="btn ss-hero-secondary">Account profile</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-4 d-none d-lg-block text-end">
+      <img
+        src="{{ url_for('static', filename='img/products/studio-headphones.svg') }}"
+        alt="Featured studio headphones illustration"
+        width="260"
+        height="182"
+        class="rounded-4 shadow-sm"
+      >
+    </div>
+  </div>
+</section>
+
+<section class="ss-trust-strip mb-4" aria-label="Store security guarantees">
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="ss-trust-item">
+        <img src="{{ url_for('static', filename='img/shield-check.svg') }}" alt="" width="24" height="24">
+        <span>Protected atomic checkout</span>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="ss-trust-item">
+        <img src="{{ url_for('static', filename='img/shield-check.svg') }}" alt="" width="24" height="24">
+        <span>Server-verified EGP prices</span>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="ss-trust-item">
+        <img src="{{ url_for('static', filename='img/shield-check.svg') }}" alt="" width="24" height="24">
+        <span>Two-step 2FA sign-in</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mb-3" aria-label="Category filters">
+  <div class="d-flex flex-wrap gap-2">
+    <a
+      href="{{ url_for('shop.catalogue', q=search, sort=sort) }}"
+      class="ss-chip{% if not selected_category %} ss-chip-active{% endif %}"
+    >All items</a>
+    {% for cat in categories %}
+      <a
+        href="{{ url_for('shop.catalogue', category=cat, q=search, sort=sort) }}"
+        class="ss-chip{% if selected_category == cat %} ss-chip-active{% endif %}"
+      >{{ cat }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="ss-card p-3 p-md-4 mb-4" aria-label="Search and sort products">
+  <form method="get" action="{{ url_for('shop.catalogue') }}" class="row g-3 align-items-end">
+    {% if selected_category %}
+      <input type="hidden" name="category" value="{{ selected_category }}">
+    {% endif %}
+    <div class="col-12 col-md-6">
+      <label for="search-q" class="form-label fw-semibold">Search products</label>
+      <input
+        id="search-q"
+        type="search"
+        name="q"
+        value="{{ search }}"
+        maxlength="100"
+        class="form-control"
+        placeholder="Search headphones, keyboard, lamp..."
+      >
+    </div>
+    <div class="col-12 col-sm-6 col-md-3">
+      <label for="sort-by" class="form-label fw-semibold">Sort by</label>
+      <select id="sort-by" name="sort" class="form-select">
+        <option value="featured"{% if sort == 'featured' %} selected{% endif %}>Featured</option>
+        <option value="price_asc"{% if sort == 'price_asc' %} selected{% endif %}>Price: Low to High</option>
+        <option value="price_desc"{% if sort == 'price_desc' %} selected{% endif %}>Price: High to Low</option>
+        <option value="name_asc"{% if sort == 'name_asc' %} selected{% endif %}>Name: A to Z</option>
+      </select>
+    </div>
+    <div class="col-12 col-sm-6 col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-primary flex-grow-1">Search</button>
+      {% if search or selected_category or sort != 'featured' %}
+        <a href="{{ url_for('shop.catalogue') }}" class="btn btn-outline-secondary">Reset</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+
+<div id="catalogue-grid">
+  {% if products %}
+    {% set can_cart = (not g.user) or (g.user['role'] == 'user') %}
+    {% set current_csrf = csrf_token() if can_cart else '' %}
+    <section aria-label="Product listing">
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+        {% for product in products %}
+          {{ product_card(product, can_cart, current_csrf) }}
+        {% endfor %}
+      </div>
+    </section>
+  {% else %}
+    {{ empty_state(
+      'No matching products found',
+      'Try clearing your search keyword or selecting another category.',
+      'Show all products',
+      url_for('shop.catalogue')
+    ) }}
+  {% endif %}
+</div>
+
+{% if g.user and g.user['role'] == 'user' %}
+  <section class="ss-card p-4 mt-4" aria-label="Newsletter signup">
+    <div class="row align-items-center g-3">
+      <div class="col-lg-7">
+        <h2 class="h5 fw-bold mb-1">Member Newsletter &amp; 10% Welcome Code</h2>
+        <p class="text-muted small mb-0">
+          Subscribe once with your account email ({{ g.user['email'] }}) to unlock a personal 10% discount coupon.
+        </p>
+      </div>
+      <div class="col-lg-5">
+        <form method="post" action="{{ url_for('shop.newsletter_subscribe') }}" class="d-flex flex-column flex-sm-row gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="newsletter-email" class="visually-hidden">Account email</label>
+          <input
+            id="newsletter-email"
+            type="email"
+            name="email"
+            maxlength="254"
+            value="{{ g.user['email'] }}"
+            class="form-control"
+            required
+          >
+          <button type="submit" class="btn btn-accent text-nowrap">Subscribe</button>
+        </form>
+      </div>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

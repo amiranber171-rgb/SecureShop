@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import form_field %}
+
+{% block title %}Sign In | SecureShop{% endblock %}
+
+{% block content %}
+<div class="ss-auth-shell">
+  <div class="row g-0">
+    <div class="col-lg-5 ss-auth-brand-panel d-flex flex-column justify-content-between">
+      <div>
+        <span class="badge ss-badge ss-badge-warning mb-3">Two-Step Sign-In</span>
+        <h1 class="h3 fw-bold mb-3 text-white">Welcome back</h1>
+        <p class="mb-4 ss-on-dark-muted">
+          Sign in to access your saved cart, store credit balance, personal coupons, and confirmed order history.
+        </p>
+        <div class="d-grid gap-3">
+          <div class="ss-auth-benefit">
+            <strong>Step 1</strong>
+            <span>Verify your email and password with lockout protection after 5 failures.</span>
+          </div>
+          <div class="ss-auth-benefit">
+            <strong>Step 2</strong>
+            <span>Confirm your single-use 6-digit verification code valid for 5 minutes.</span>
+          </div>
+        </div>
+      </div>
+      <p class="small ss-on-dark-muted mt-4 mb-0">Server-side sessions rotate automatically on sign-in.</p>
+    </div>
+
+    <div class="col-lg-7 ss-auth-form-panel">
+      <h2 class="h4 fw-bold mb-1">Sign in to SecureShop</h2>
+      <p class="text-muted small mb-4">Step 1 of 2: Enter your account credentials.</p>
+
+      <form method="post" action="{{ url_for('auth.login') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        {{ form_field('email', 'Email address', value=form_data.get('email', ''), type='email', error=errors.get('email'), required=True, maxlength=254, autocomplete='email', placeholder='user@secureshop.test') }}
+        {{ form_field('password', 'Password', type='password', error=errors.get('password'), required=True, maxlength=128, autocomplete='current-password') }}
+
+        <button type="submit" class="btn btn-primary w-100 mt-1">Continue to verification</button>
+      </form>
+
+      <p class="text-center text-muted small mt-3 mb-0">
+        New to SecureShop? <a href="{{ url_for('auth.register') }}">Create an account</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

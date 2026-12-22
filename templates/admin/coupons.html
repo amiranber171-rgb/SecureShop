@@ -1,0 +1,59 @@
+{% extends "admin/_admin_shell.html" %}
+{% from "_macros.html" import price, status_badge %}
+
+{% block title %}Manage Coupons | SecureShop Admin{% endblock %}
+
+{% block admin_body %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 fw-bold mb-0">Coupons</h1>
+  <a href="{{ url_for('admin.admin_coupon_new') }}" class="btn btn-accent">Add coupon</a>
+</div>
+
+<div class="ss-card p-3 p-md-4">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th scope="col">Code</th>
+          <th scope="col">Type</th>
+          <th scope="col">Value</th>
+          <th scope="col">Scope</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for coupon in coupons %}
+          <tr>
+            <td class="fw-semibold">{{ coupon['code'] }}</td>
+            <td>{{ coupon['type'] }}</td>
+            <td class="ss-num">
+              {% if coupon['type'] == 'percent' %}
+                {{ coupon['value'] }}%
+              {% else %}
+                {{ price(coupon['value']) }}
+              {% endif %}
+            </td>
+            <td>{{ 'Personal' if coupon['owner_user_id'] else 'Public' }}</td>
+            <td>
+              {% if coupon['is_active'] == 1 %}
+                {{ status_badge('ACTIVE') }}
+              {% else %}
+                {{ status_badge('INACTIVE') }}
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                <a href="{{ url_for('admin.admin_coupon_edit', coupon_id=coupon['id']) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                {% if coupon['is_active'] == 1 %}
+                  <a href="{{ url_for('admin.admin_coupon_deactivate', coupon_id=coupon['id']) }}" class="btn btn-sm btn-outline-danger">Deactivate</a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

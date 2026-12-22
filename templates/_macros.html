@@ -1,0 +1,147 @@
+{% macro price(piasters) -%}
+  <span class="ss-num">{{ format_egp(piasters) }}</span>
+{%- endmacro %}
+
+{% macro status_badge(status) -%}
+  {% if status == 'CONFIRMED' %}
+    <span class="badge ss-badge ss-badge-success">Confirmed</span>
+  {% elif status == 'PAID' %}
+    <span class="badge ss-badge ss-badge-info">Paid</span>
+  {% elif status == 'PENDING' %}
+    <span class="badge ss-badge ss-badge-neutral">Pending</span>
+  {% elif status == 'ACTIVE' %}
+    <span class="badge ss-badge ss-badge-success">Active</span>
+  {% elif status == 'INACTIVE' %}
+    <span class="badge ss-badge ss-badge-danger">Inactive</span>
+  {% else %}
+    <span class="badge ss-badge ss-badge-neutral">{{ status }}</span>
+  {% endif %}
+{%- endmacro %}
+
+{% macro stock_badge(stock) -%}
+  {% if stock <= 0 %}
+    <span class="badge ss-badge ss-badge-neutral">Out of stock</span>
+  {% elif stock <= 5 %}
+    <span class="badge ss-badge ss-badge-warning">Only {{ stock }} left</span>
+  {% else %}
+    <span class="badge ss-badge ss-badge-success">In stock</span>
+  {% endif %}
+{%- endmacro %}
+
+{% macro step_indicator(current_step) -%}
+  <ol class="ss-steps" aria-label="Checkout progress">
+    <li class="ss-step{% if current_step == 1 %} ss-step-active{% elif current_step > 1 %} ss-step-done{% endif %}">1. Cart</li>
+    <li class="ss-step{% if current_step == 2 %} ss-step-active{% elif current_step > 2 %} ss-step-done{% endif %}">2. Review</li>
+    <li class="ss-step{% if current_step == 3 %} ss-step-active{% endif %}">3. Done</li>
+  </ol>
+{%- endmacro %}
+
+{% macro order_timeline(status) -%}
+  {% set step = 1 %}
+  {% if status == 'PAID' %}{% set step = 2 %}{% elif status == 'CONFIRMED' %}{% set step = 3 %}{% endif %}
+  <ol class="ss-timeline" aria-label="Order status timeline">
+    <li class="ss-timeline-item ss-timeline-done">1. Order placed (PENDING)</li>
+    <li class="ss-timeline-item{% if step >= 2 %} ss-timeline-done{% endif %}">2. Credit paid (PAID)</li>
+    <li class="ss-timeline-item{% if step >= 3 %} ss-timeline-done{% endif %}">3. Stock reserved (CONFIRMED)</li>
+  </ol>
+{%- endmacro %}
+
+{% macro empty_state(heading, body, cta_label, cta_url) -%}
+  <section class="ss-card p-4 p-md-5 text-center">
+    <img src="{{ url_for('static', filename='img/empty-state.svg') }}" alt="" width="110" height="88" class="mb-3">
+    <h2 class="h5 fw-bold mb-2">{{ heading }}</h2>
+    <p class="text-muted mb-3">{{ body }}</p>
+    <a href="{{ cta_url }}" class="btn btn-primary">{{ cta_label }}</a>
+  </section>
+{%- endmacro %}
+
+{% macro form_field(name, label, value='', type='text', error=None, hint=None, required=False, placeholder='', maxlength=None, minlength=None, autocomplete=None, readonly=False) -%}
+  <div class="mb-3">
+    <label for="field-{{ name }}" class="form-label fw-semibold">{{ label }}</label>
+    {% if type == 'password' %}
+      <div class="input-group">
+        <input
+          id="field-{{ name }}"
+          name="{{ name }}"
+          type="password"
+          class="form-control{% if error %} is-invalid{% endif %}"
+          {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+          {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}
+          {% if minlength %}minlength="{{ minlength }}"{% endif %}
+          {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
+          {% if required %}required{% endif %}
+          {% if readonly %}readonly{% endif %}
+        >
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          data-toggle-password="field-{{ name }}"
+          aria-pressed="false"
+          aria-label="Toggle {{ label }} visibility"
+        >Show</button>
+      </div>
+    {% else %}
+      <input
+        id="field-{{ name }}"
+        name="{{ name }}"
+        type="{{ type }}"
+        class="form-control{% if error %} is-invalid{% endif %}"
+        value="{{ value }}"
+        {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+        {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}
+        {% if minlength %}minlength="{{ minlength }}"{% endif %}
+        {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
+        {% if required %}required{% endif %}
+        {% if readonly %}readonly{% endif %}
+      >
+    {% endif %}
+    {% if error %}
+      <div class="invalid-feedback d-block">{{ error }}</div>
+    {% endif %}
+    {% if hint %}
+      <div class="form-text">{{ hint }}</div>
+    {% endif %}
+  </div>
+{%- endmacro %}
+
+{% macro product_card(product, can_cart, csrf_val) -%}
+  {% set detail_url = url_for('shop.product_detail', product_id=product['id']) %}
+  <div class="col">
+    <article class="card h-100 ss-card ss-product-card">
+      <a href="{{ detail_url }}" class="ss-product-tile text-decoration-none">
+        <img
+          src="{{ url_for('static', filename=product_image_path(product)) }}"
+          alt="{{ product['name'] }} product illustration"
+          class="ss-product-img"
+        >
+      </a>
+      <div class="card-body d-flex flex-column p-3">
+        <div class="d-flex justify-content-between align-items-center mb-2 gap-2 flex-wrap">
+          <span class="ss-category-pill">{{ product['category'] }}</span>
+          {{ stock_badge(product['stock']) }}
+        </div>
+        <h2 class="h6 fw-bold mb-1">
+          <a href="{{ detail_url }}" class="text-decoration-none">{{ product['name'] }}</a>
+        </h2>
+        <p class="text-muted small mb-3 ss-line-clamp-1">{{ product['description'] }}</p>
+        <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top gap-2">
+          <span class="ss-price">{{ price(product['price']) }}</span>
+          {% if can_cart %}
+            {% if product['stock'] > 0 %}
+              <form method="post" action="{{ url_for('shop.cart_add') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_val }}">
+                <input type="hidden" name="product_id" value="{{ product['id'] }}">
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="btn btn-sm btn-accent">Add to cart</button>
+              </form>
+            {% else %}
+              <button type="button" class="btn btn-sm btn-outline-secondary" disabled>Out of stock</button>
+            {% endif %}
+          {% else %}
+            <a href="{{ detail_url }}" class="btn btn-sm btn-outline-primary">View</a>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+  </div>
+{%- endmacro %}

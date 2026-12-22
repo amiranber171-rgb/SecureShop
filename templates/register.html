@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_macros.html" import form_field %}
+
+{% block title %}Create Account | SecureShop{% endblock %}
+
+{% block content %}
+<div class="ss-auth-shell">
+  <div class="row g-0">
+    <div class="col-lg-5 ss-auth-brand-panel d-flex flex-column justify-content-between">
+      <div>
+        <span class="badge ss-badge ss-badge-warning mb-3">Protected Storefront</span>
+        <h1 class="h3 fw-bold mb-3 text-white">Join SecureShop</h1>
+        <p class="mb-4 ss-on-dark-muted">
+          Curated audio and desk essentials backed by transparent EGP pricing and defense-in-depth account security.
+        </p>
+        <div class="d-grid gap-3">
+          <div class="ss-auth-benefit">
+            <strong>01</strong>
+            <span>Argon2id password protection and single-use email confirmation.</span>
+          </div>
+          <div class="ss-auth-benefit">
+            <strong>02</strong>
+            <span>Mandatory two-step verification on every sign-in.</span>
+          </div>
+          <div class="ss-auth-benefit">
+            <strong>03</strong>
+            <span>Atomic checkout with server-verified pricing and member coupons.</span>
+          </div>
+        </div>
+      </div>
+      <p class="small ss-on-dark-muted mt-4 mb-0">CET431 Software Security Reference Store</p>
+    </div>
+
+    <div class="col-lg-7 ss-auth-form-panel">
+      <h2 class="h4 fw-bold mb-1">Create your account</h2>
+      <p class="text-muted small mb-4">New accounts start as customer accounts with email confirmation.</p>
+
+      <form method="post" action="{{ url_for('auth.register') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        {{ form_field('full_name', 'Full name', value=form_data.get('full_name', ''), error=errors.get('full_name'), required=True, maxlength=100, autocomplete='name', placeholder='Salma Nabil') }}
+        {{ form_field('email', 'Email address', value=form_data.get('email', ''), type='email', error=errors.get('email'), required=True, maxlength=254, autocomplete='email', placeholder='you@example.com') }}
+        {{ form_field('password', 'Password', type='password', error=errors.get('password'), required=True, minlength=10, maxlength=128, autocomplete='new-password') }}
+        {{ form_field('confirm_password', 'Confirm password', type='password', error=errors.get('confirm_password'), required=True, minlength=10, maxlength=128, autocomplete='new-password') }}
+
+        <ul class="ss-pw-checklist" data-password-checklist="field-password" data-password-confirm="field-confirm_password" aria-label="Password strength checklist">
+          <li data-rule="length"><span class="ss-rule-mark">[ ]</span> Required: 10 to 128 characters</li>
+          <li data-rule="upper"><span class="ss-rule-mark">[ ]</span> Recommended: uppercase letter</li>
+          <li data-rule="lower"><span class="ss-rule-mark">[ ]</span> Recommended: lowercase letter</li>
+          <li data-rule="digit"><span class="ss-rule-mark">[ ]</span> Recommended: number</li>
+          <li data-rule="match"><span class="ss-rule-mark">[ ]</span> Required: passwords match</li>
+        </ul>
+
+        <button type="submit" class="btn btn-primary w-100">Create account</button>
+      </form>
+
+      <p class="text-center text-muted small mt-3 mb-0">
+        Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_macros.html" import price, status_badge, empty_state %}
+
+{% block title %}My Orders | SecureShop{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">My Orders</h1>
+    <p class="text-muted small mb-0">Confirmed order history for {{ g.user['email'] }}</p>
+  </div>
+  <a href="{{ url_for('shop.catalogue') }}" class="btn btn-outline-primary">Continue shopping</a>
+</div>
+
+{% if orders %}
+  <div class="ss-card p-3 p-md-4">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Order #</th>
+            <th scope="col">Placed</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="text-end">Subtotal</th>
+            <th scope="col" class="text-end">Discount</th>
+            <th scope="col" class="text-end">Total Paid</th>
+            <th scope="col" class="text-end">Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+            <tr>
+              <td class="fw-semibold ss-num">#{{ order['id'] }}</td>
+              <td class="small text-muted">{{ format_timestamp(order['created_at']) }}</td>
+              <td>{{ status_badge(order['status']) }}</td>
+              <td class="text-end">{{ price(order['subtotal']) }}</td>
+              <td class="text-end text-success">-{{ price(order['discount']) }}</td>
+              <td class="text-end fw-bold">{{ price(order['total']) }}</td>
+              <td class="text-end">
+                <a href="{{ url_for('shop.order_detail', order_id=order['id']) }}" class="btn btn-sm btn-outline-primary">View</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  {{ empty_state(
+    'No orders placed yet',
+    'Once you complete checkout, your confirmed orders and receipts appear here.',
+    'Shop now',
+    url_for('shop.catalogue')
+  ) }}
+{% endif %}
+{% endblock %}

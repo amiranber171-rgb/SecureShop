@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import price, status_badge, order_timeline %}
+
+{% block title %}Order #{{ order['id'] }} | SecureShop{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="mb-3">
+  <ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('shop.orders_list') }}">My Orders</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Order #{{ order['id'] }}</li>
+  </ol>
+</nav>
+
+<div class="ss-card p-3 p-md-4">
+  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 border-bottom pb-3 mb-4">
+    <div>
+      <h1 class="h4 fw-bold mb-1">Order #{{ order['id'] }}</h1>
+      <p class="text-muted small mb-0">Placed on {{ format_timestamp(order['created_at']) }}</p>
+    </div>
+    <div>{{ status_badge(order['status']) }}</div>
+  </div>
+
+  <div class="mb-4">
+    {{ order_timeline(order['status']) }}
+  </div>
+
+  <div class="table-responsive mb-4">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th scope="col">Product</th>
+          <th scope="col" class="text-end">Unit Price</th>
+          <th scope="col" class="text-center">Quantity</th>
+          <th scope="col" class="text-end">Line Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td class="fw-semibold">{{ item['name'] }}</td>
+            <td class="text-end">{{ price(item['unit_price']) }}</td>
+            <td class="text-center ss-num">{{ item['quantity'] }}</td>
+            <td class="text-end">{{ price(item['unit_price'] * item['quantity']) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="row justify-content-end">
+    <div class="col-md-5">
+      <div class="d-flex justify-content-between mb-1">
+        <span class="text-muted">Subtotal</span>
+        <span>{{ price(order['subtotal']) }}</span>
+      </div>
+      <div class="d-flex justify-content-between mb-1 text-success">
+        <span>Discount</span>
+        <span>-{{ price(order['discount']) }}</span>
+      </div>
+      <div class="d-flex justify-content-between border-top pt-2 fw-bold fs-5">
+        <span>Total Paid</span>
+        <span>{{ price(order['total']) }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

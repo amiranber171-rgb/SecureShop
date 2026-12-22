@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_macros.html" import form_field, price %}
+
+{% block title %}Profile & Security | SecureShop{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 fw-bold mb-1">Profile &amp; Security</h1>
+  <p class="text-muted small mb-0">Manage your contact details and rotate your account password.</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="ss-card p-3 p-md-4 h-100">
+      <h2 class="h5 fw-bold mb-3">Personal Details</h2>
+      <form method="post" action="{{ url_for('auth.profile') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        {{ form_field('email', 'Email address (read-only)', value=g.user['email'], type='email', readonly=True) }}
+        {{ form_field('full_name', 'Full name', value=profile_form.get('full_name', g.user['full_name']), error=profile_errors.get('full_name'), required=True, maxlength=100) }}
+        {{ form_field('address', 'Shipping address', value=profile_form.get('address', g.user['address']), error=profile_errors.get('address'), maxlength=255) }}
+        {{ form_field('phone', 'Phone number', value=profile_form.get('phone', g.user['phone']), error=profile_errors.get('phone'), maxlength=30, placeholder='+201001234567') }}
+
+        <button type="submit" class="btn btn-primary">Save profile</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="ss-card p-3 p-md-4 mb-4">
+      <h2 class="h5 fw-bold mb-2">Change Password</h2>
+      <p class="text-muted small mb-3">
+        Updating your password rotates your current session and immediately signs out all other active sessions.
+      </p>
+      <form method="post" action="{{ url_for('auth.change_password') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        {{ form_field('current_password', 'Current password', type='password', error=pw_errors.get('current_password'), required=True, maxlength=128, autocomplete='current-password') }}
+        {{ form_field('new_password', 'New password', type='password', error=pw_errors.get('new_password'), required=True, minlength=10, maxlength=128, autocomplete='new-password') }}
+        {{ form_field('confirm_password', 'Confirm new password', type='password', error=pw_errors.get('confirm_password'), required=True, minlength=10, maxlength=128, autocomplete='new-password') }}
+
+        <ul class="ss-pw-checklist" data-password-checklist="field-new_password" data-password-confirm="field-confirm_password" aria-label="New password rules">
+          <li data-rule="length"><span class="ss-rule-mark">[ ]</span> Required: 10 to 128 characters</li>
+          <li data-rule="upper"><span class="ss-rule-mark">[ ]</span> Recommended: uppercase letter</li>
+          <li data-rule="lower"><span class="ss-rule-mark">[ ]</span> Recommended: lowercase letter</li>
+          <li data-rule="digit"><span class="ss-rule-mark">[ ]</span> Recommended: number</li>
+          <li data-rule="match"><span class="ss-rule-mark">[ ]</span> Required: passwords match</li>
+        </ul>
+
+        <button type="submit" class="btn btn-accent">Update password</button>
+      </form>
+    </div>
+
+    {% if g.user['role'] == 'user' %}
+      <div class="ss-card p-3 p-md-4">
+        <h2 class="h6 fw-bold mb-2">Store Credit &amp; Newsletter</h2>
+        <p class="mb-2">Available credit: <strong>{{ price(g.user['credit']) }}</strong></p>
+        {% if newsletter_coupon %}
+          <div class="ss-coupon-chip">
+            <span>Personal 10% code: {{ newsletter_coupon['code'] }}</span>
+          </div>
+        {% else %}
+          <p class="text-muted small mb-2">Subscribe once with your account email to unlock a personal 10% coupon.</p>
+          <form method="post" action="{{ url_for('shop.newsletter_subscribe') }}" class="d-flex flex-column flex-sm-row gap-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="profile-news-email" class="visually-hidden">Account email</label>
+            <input id="profile-news-email" type="email" name="email" value="{{ g.user['email'] }}" maxlength="254" class="form-control" required>
+            <button type="submit" class="btn btn-outline-primary text-nowrap">Subscribe</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% from "_macros.html" import price, stock_badge, product_card %}
+
+{% block title %}{{ product['name'] }} | SecureShop{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="mb-3">
+  <ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('shop.catalogue') }}">Shop</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('shop.catalogue', category=product['category']) }}">{{ product['category'] }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ product['name'] }}</li>
+  </ol>
+</nav>
+
+<div class="ss-card p-3 p-md-4 mb-5">
+  <div class="row g-4 align-items-start">
+    <div class="col-12 col-md-6">
+      <img
+        src="{{ url_for('static', filename=product_image_path(product)) }}"
+        alt="{{ product['name'] }} product illustration"
+        class="ss-product-detail-img"
+      >
+    </div>
+
+    <div class="col-12 col-md-6">
+      <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+        <span class="ss-category-pill">{{ product['category'] }}</span>
+        {{ stock_badge(product['stock']) }}
+      </div>
+
+      <h1 class="h2 fw-bold mb-2">{{ product['name'] }}</h1>
+      <p class="ss-price fs-2 mb-3">{{ price(product['price']) }}</p>
+      <p class="text-muted mb-4">{{ product['description'] }}</p>
+
+      {% set can_cart = (not g.user) or (g.user['role'] == 'user') %}
+      {% if can_cart %}
+        {% if product['stock'] > 0 %}
+          <form method="post" action="{{ url_for('shop.cart_add') }}" class="d-flex flex-wrap gap-3 align-items-end mb-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="product_id" value="{{ product['id'] }}">
+
+            <div>
+              <label for="detail-qty" class="form-label fw-semibold small mb-1">Quantity</label>
+              <div class="ss-stepper" data-qty-stepper>
+                <button type="button" class="ss-stepper-btn" data-step="-1" aria-label="Decrease quantity">-</button>
+                <input
+                  id="detail-qty"
+                  type="number"
+                  name="quantity"
+                  value="1"
+                  min="1"
+                  max="{{ 99 if product['stock'] > 99 else product['stock'] }}"
+                  class="form-control ss-stepper-input"
+                  required
+                >
+                <button type="button" class="ss-stepper-btn" data-step="1" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-accent px-4">Add to cart</button>
+          </form>
+        {% else %}
+          <div class="alert alert-secondary mb-4">This item is currently out of stock.</div>
+        {% endif %}
+      {% else %}
+        <div class="alert alert-secondary mb-4">Admin accounts cannot add items to a shopping cart.</div>
+      {% endif %}
+
+      <div class="ss-surface-alt p-3">
+        <h2 class="h6 fw-bold mb-2">Product Specifications</h2>
+        <dl class="row mb-0 small">
+          <dt class="col-5 text-muted">SKU</dt>
+          <dd class="col-7 mb-1 ss-num">SS-{{ "%04d"|format(product['id']) }}</dd>
+          <dt class="col-5 text-muted">Category</dt>
+          <dd class="col-7 mb-1">{{ product['category'] }}</dd>
+          <dt class="col-5 text-muted">Inventory</dt>
+          <dd class="col-7 mb-1 ss-num">{{ product['stock'] }} units available</dd>
+          <dt class="col-5 text-muted">Pricing</dt>
+          <dd class="col-7 mb-0">Authoritative EGP server pricing</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if related_products %}
+  <section aria-label="Related products">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h4 fw-bold mb-0">You may also like</h2>
+      <a href="{{ url_for('shop.catalogue', category=product['category']) }}" class="small fw-semibold">View all {{ product['category'] }}</a>
+    </div>
+    {% set rel_csrf = csrf_token() if can_cart else '' %}
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+      {% for item in related_products %}
+        {{ product_card(item, can_cart, rel_csrf) }}
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

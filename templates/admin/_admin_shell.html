@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4">
+  <aside class="col-lg-3">
+    <div class="ss-admin-sidebar">
+      <p class="small fw-bold text-uppercase text-muted mb-2">
+        {{ 'Catalog Admin' if g.user['role'] == 'catalog_admin' else 'User Admin' }}
+      </p>
+      <nav class="nav flex-row flex-lg-column flex-wrap gap-1 ss-admin-nav" aria-label="Admin navigation">
+        {% if g.user['role'] == 'catalog_admin' %}
+          <a class="nav-link{% if request.endpoint in ('admin.admin_products', 'admin.admin_product_new', 'admin.admin_product_edit', 'admin.admin_product_deactivate') %} active{% endif %}" href="{{ url_for('admin.admin_products') }}">Products</a>
+          <a class="nav-link{% if request.endpoint in ('admin.admin_coupons', 'admin.admin_coupon_new', 'admin.admin_coupon_edit', 'admin.admin_coupon_deactivate') %} active{% endif %}" href="{{ url_for('admin.admin_coupons') }}">Coupons</a>
+        {% elif g.user['role'] == 'user_admin' %}
+          <a class="nav-link{% if request.endpoint in ('admin.admin_users', 'admin.admin_user_toggle') %} active{% endif %}" href="{{ url_for('admin.admin_users') }}">Accounts &amp; Credit</a>
+        {% endif %}
+        <a class="nav-link" href="{{ url_for('auth.profile') }}">Profile &amp; Security</a>
+      </nav>
+    </div>
+  </aside>
+
+  <section class="col-lg-9">
+    {% if stats is defined %}
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="ss-stat-card">
+            <div class="text-muted small">Users</div>
+            <div class="ss-stat-value">{{ stats['users'] }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="ss-stat-card">
+            <div class="text-muted small">Active Products</div>
+            <div class="ss-stat-value">{{ stats['products'] }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="ss-stat-card">
+            <div class="text-muted small">Orders</div>
+            <div class="ss-stat-value">{{ stats['orders'] }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="ss-stat-card">
+            <div class="text-muted small">Active Coupons</div>
+            <div class="ss-stat-value">{{ stats['coupons'] }}</div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    {% block admin_body %}{% endblock %}
+  </section>
+</div>
+{% endblock %}

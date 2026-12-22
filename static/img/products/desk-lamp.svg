@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280" fill="none">
+  <defs>
+    <linearGradient id="bg-lp" x1="0" y1="0" x2="400" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5EFE6"/>
+      <stop offset="100%" stop-color="#E3E8EC"/>
+    </linearGradient>
+    <linearGradient id="glow-lp" x1="170" y1="104" x2="115" y2="215" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#FDE68A" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="280" rx="20" fill="url(#bg-lp)"/>
+  <polygon points="164,104 202,130 136,220 74,220" fill="url(#glow-lp)"/>
+  <ellipse cx="220" cy="224" rx="92" ry="10" fill="#1B3A4B" fill-opacity="0.1"/>
+  <rect x="206" y="210" width="94" height="14" rx="7" fill="#1B3A4B"/>
+  <path d="M254 210L284 128L206 86" stroke="#1B3A4B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="284" cy="128" r="9" fill="#A84E1F"/>
+  <path d="M160 100L214 68L226 116L172 128L160 100Z" fill="#1B3A4B"/>
+  <circle cx="192" cy="108" r="7" fill="#FDE68A"/>
+</svg>

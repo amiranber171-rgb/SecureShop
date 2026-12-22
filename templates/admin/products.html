@@ -1,0 +1,64 @@
+{% extends "admin/_admin_shell.html" %}
+{% from "_macros.html" import price, status_badge %}
+
+{% block title %}Manage Products | SecureShop Admin{% endblock %}
+
+{% block admin_body %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 fw-bold mb-0">Products</h1>
+  <a href="{{ url_for('admin.admin_product_new') }}" class="btn btn-accent">Add product</a>
+</div>
+
+<div class="ss-card p-3 p-md-4">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th scope="col">Product</th>
+          <th scope="col">Category</th>
+          <th scope="col">Price</th>
+          <th scope="col">Stock</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for prod in products %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <img
+                  src="{{ url_for('static', filename=product_image_path(prod)) }}"
+                  alt="{{ prod['name'] }}"
+                  width="48"
+                  height="34"
+                  class="rounded border bg-light"
+                >
+                <span class="fw-semibold">{{ prod['name'] }}</span>
+              </div>
+            </td>
+            <td>{{ prod['category'] }}</td>
+            <td>{{ price(prod['price']) }}</td>
+            <td class="ss-num">{{ prod['stock'] }}</td>
+            <td>
+              {% if prod['is_active'] == 1 %}
+                {{ status_badge('ACTIVE') }}
+              {% else %}
+                {{ status_badge('INACTIVE') }}
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                <a href="{{ url_for('admin.admin_product_edit', product_id=prod['id']) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                {% if prod['is_active'] == 1 %}
+                  <a href="{{ url_for('admin.admin_product_deactivate', product_id=prod['id']) }}" class="btn btn-sm btn-outline-danger">Deactivate</a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

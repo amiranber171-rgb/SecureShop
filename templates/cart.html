@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% from "_macros.html" import price, step_indicator, empty_state %}
+
+{% block title %}Your Cart | SecureShop{% endblock %}
+
+{% block content %}
+{{ step_indicator(1) }}
+
+<h1 class="h3 fw-bold mb-4">Shopping Cart</h1>
+
+{% if items %}
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-8">
+      <div class="ss-card p-3 p-md-4">
+        {% for item in items %}
+          {% set prod = item['product'] %}
+          <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 py-3{% if not loop.last %} border-bottom{% endif %}">
+            <div class="d-flex align-items-center gap-3">
+              <img
+                src="{{ url_for('static', filename=product_image_path(prod)) }}"
+                alt="{{ prod['name'] }}"
+                width="80"
+                height="56"
+                class="rounded border p-1 bg-light"
+              >
+              <div>
+                <h2 class="h6 fw-bold mb-1">
+                  <a href="{{ url_for('shop.product_detail', product_id=prod['id']) }}" class="text-decoration-none">{{ prod['name'] }}</a>
+                </h2>
+                <div class="small text-muted">
+                  {{ price(prod['price']) }} each &middot; {{ prod['stock'] }} in stock
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <form method="post" action="{{ url_for('shop.cart_update') }}" class="d-flex align-items-center gap-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="product_id" value="{{ prod['id'] }}">
+                <label for="qty-{{ prod['id'] }}" class="visually-hidden">Quantity for {{ prod['name'] }}</label>
+                <div class="ss-stepper" data-qty-stepper>
+                  <button type="button" class="ss-stepper-btn" data-step="-1" aria-label="Decrease quantity">-</button>
+                  <input
+                    id="qty-{{ prod['id'] }}"
+                    type="number"
+                    name="quantity"
+                    value="{{ item['quantity'] }}"
+                    min="1"
+                    max="{{ 99 if prod['stock'] > 99 else prod['stock'] }}"
+                    class="form-control ss-stepper-input"
+                    required
+                  >
+                  <button type="button" class="ss-stepper-btn" data-step="1" aria-label="Increase quantity">+</button>
+                </div>
+                <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+              </form>
+
+              <form method="post" action="{{ url_for('shop.cart_remove') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="product_id" value="{{ prod['id'] }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+              </form>
+
+              <span class="fw-bold ss-num ms-sm-2">{{ price(item['line_total']) }}</span>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="ss-sticky-summary d-grid gap-3">
+        {% if g.user and g.user['role'] == 'user' %}
+          <div class="ss-card p-3 p-md-4">
+            <h2 class="h6 fw-bold mb-2">Promo Coupon (Max 2)</h2>
+            <form method="post" action="{{ url_for('shop.apply_coupon') }}" class="d-flex gap-2 mb-3">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="source" value="cart">
+              <label for="cart-coupon" class="visually-hidden">Coupon code</label>
+              <input
+                id="cart-coupon"
+                type="text"
+                name="coupon_code"
+                maxlength="32"
+                class="form-control"
+                placeholder="SAVE10 or WELCOME50"
+              >
+              <button type="submit" class="btn btn-outline-primary">Apply</button>
+            </form>
+            {% if valid_coupons %}
+              <div class="d-flex flex-wrap gap-2">
+                {% for coupon in valid_coupons %}
+                  <div class="ss-coupon-chip">
+                    <span>
+                      {{ coupon['code'] }}
+                      ({% if coupon['type'] == 'percent' %}{{ coupon['value'] }}%{% else %}{{ price(coupon['value']) }}{% endif %})
+                    </span>
+                    <form method="post" action="{{ url_for('shop.remove_coupon') }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="source" value="cart">
+                      <input type="hidden" name="coupon_id" value="{{ coupon['id'] }}">
+                      <button type="submit" class="btn btn-sm btn-link text-danger text-decoration-none p-0 px-1" aria-label="Remove {{ coupon['code'] }}">&times;</button>
+                    </form>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <div class="ss-card p-3 p-md-4">
+          <h2 class="h5 fw-bold mb-3">Order Summary</h2>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Subtotal</span>
+            <span class="fw-semibold">{{ price(subtotal) }}</span>
+          </div>
+          {% if discount > 0 %}
+            <div class="d-flex justify-content-between mb-2 text-success">
+              <span>Coupon discount</span>
+              <span>-{{ price(discount) }}</span>
+            </div>
+          {% endif %}
+          <div class="d-flex justify-content-between border-top pt-2 mb-3 fs-5 fw-bold">
+            <span>Total</span>
+            <span>{{ price(total) }}</span>
+          </div>
+
+          {% if g.user %}
+            <div class="small text-muted mb-3">
+              Available store credit: <strong>{{ price(g.user['credit']) }}</strong>
+            </div>
+            <a href="{{ url_for('shop.checkout') }}" class="btn btn-accent w-100 mb-2">Proceed to checkout</a>
+          {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary w-100 mb-2">Sign in to check out</a>
+          {% endif %}
+          <a href="{{ url_for('shop.catalogue') }}" class="btn btn-outline-secondary w-100">Continue shopping</a>
+        </div>
+      </div>
+    </div>
+  </div>
+{% else %}
+  {{ empty_state(
+    'Your cart is empty',
+    'Browse our curated audio, accessories, and workspace essentials to start an order.',
+    'Explore catalogue',
+    url_for('shop.catalogue')
+  ) }}
+{% endif %}
+{% endblock %}

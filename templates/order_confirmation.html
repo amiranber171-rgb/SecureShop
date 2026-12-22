@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "_macros.html" import price, status_badge, step_indicator, order_timeline %}
+
+{% block title %}Order Confirmation | SecureShop{% endblock %}
+
+{% block content %}
+{{ step_indicator(3) }}
+
+<div class="ss-card p-4 p-md-5 mb-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 border-bottom pb-3">
+    <div>
+      <span class="badge ss-badge ss-badge-success mb-2">Order Confirmed</span>
+      <h1 class="h3 fw-bold mb-1">Thank you for your order #{{ order['id'] }}</h1>
+      <p class="text-muted mb-0">Your store credit has been charged and your items are reserved.</p>
+    </div>
+    <div class="text-md-end">
+      {{ status_badge(order['status']) }}
+      <div class="fs-4 fw-bold text-primary mt-1">{{ price(order['total']) }}</div>
+    </div>
+  </div>
+
+  <div class="mb-4">
+    {{ order_timeline(order['status']) }}
+  </div>
+
+  <div class="table-responsive mb-4">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th scope="col">Item</th>
+          <th scope="col" class="text-end">Unit Price</th>
+          <th scope="col" class="text-center">Quantity</th>
+          <th scope="col" class="text-end">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in order_items %}
+          <tr>
+            <td class="fw-semibold">{{ item['name'] }}</td>
+            <td class="text-end">{{ price(item['unit_price']) }}</td>
+            <td class="text-center ss-num">{{ item['quantity'] }}</td>
+            <td class="text-end">{{ price(item['unit_price'] * item['quantity']) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="row justify-content-end mb-4">
+    <div class="col-md-5">
+      <div class="d-flex justify-content-between mb-1">
+        <span class="text-muted">Subtotal</span>
+        <span>{{ price(order['subtotal']) }}</span>
+      </div>
+      <div class="d-flex justify-content-between mb-1 text-success">
+        <span>Discount</span>
+        <span>-{{ price(order['discount']) }}</span>
+      </div>
+      <div class="d-flex justify-content-between border-top pt-2 fw-bold fs-5">
+        <span>Total Paid</span>
+        <span>{{ price(order['total']) }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('shop.catalogue') }}" class="btn btn-primary">Continue shopping</a>
+    <a href="{{ url_for('shop.orders_list') }}" class="btn btn-outline-primary">View all orders</a>
+  </div>
+</div>
+{% endblock %}
